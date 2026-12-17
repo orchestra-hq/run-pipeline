@@ -8,8 +8,10 @@ const PIPELINE_RUN_ENDPT = (pipelineRunId) =>
   `${API_BASE_URL}/pipeline_runs/${pipelineRunId}/status`;
 const CANCEL_PIPELINE_RUN_ENDPT = (pipelineRunId) =>
   `${API_BASE_URL}/pipeline_runs/${pipelineRunId}/cancel`;
-const LINEAGE_APP_URL = (pipelineRunId) =>
-  `https://${orchestraEnv}.getorchestra.io/pipeline-runs/${pipelineRunId}/lineage`;
+const LINEAGE_APP_URL = (pipelineRunId, workspaceId) =>
+  `https://${orchestraEnv}.getorchestra.io/pipeline-runs/${pipelineRunId}/lineage${
+    workspaceId ? `?workspaceId=${workspaceId}` : ""
+  }`;
 
 const readErrorMessage = async (response) => {
   let errorMessage = await response.text();
