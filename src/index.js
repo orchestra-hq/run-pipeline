@@ -137,11 +137,11 @@ async function main() {
     core.info(
       `Pipeline '${pipelineId}' started with run ID '${pipelineRunId}'`
     );
-    core.info(`See '${LINEAGE_APP_URL(pipelineRunId)}' for details.`);
     core.saveState("pipelineRunId", pipelineRunId);
     core.setOutput("pipeline_run_id", pipelineRunId);
     core.info(`Check pipeline run status...`);
 
+    let workspaceId; // only returned by the status endpoint
     let lastQueuedMessage;
     while (true) {
       await sleep(parseInt(pollInterval) * 1000);
@@ -150,8 +150,18 @@ async function main() {
       try {
         responseData = await fetchRunStatus(pipelineRunId, token);
       } catch (err) {
+        core.info(
+          `See '${LINEAGE_APP_URL(pipelineRunId, workspaceId)}' for details.`
+        );
         core.setFailed(err.message);
         return;
+      }
+
+      if (!workspaceId) {
+        workspaceId = responseData.accountId;
+        core.info(
+          `See '${LINEAGE_APP_URL(pipelineRunId, workspaceId)}' for details.`
+        );
       }
 
       const status = responseData.runStatus;
